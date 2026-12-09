@@ -163,7 +163,7 @@ class BCM_Admin {
 
         fputcsv($out, array(
             'ID', 'Date', 'Nom', 'Prénom', 'Téléphone', 'Email',
-            'Objet', 'Destinataire', 'Message', 'Traitement', 'Statut email', 'IP',
+            'Objet', 'Destinataire', 'Message', 'Traitement', 'Statut email', 'IP', 'Formulaire', 'Données supplémentaires',
         ), ';');
 
         $filters = array(
@@ -188,6 +188,8 @@ class BCM_Admin {
                 self::status_label($item->message_status ?? 'nouveau'),
                 self::email_status_label($item->email_status),
                 $item->ip_address ?? '',
+                $item->form_id ?? '',
+                self::extra_data_text($item->extra_data ?? ''),
             ), ';');
         }
 
@@ -481,6 +483,17 @@ class BCM_Admin {
 
         self::detail_row('Message', nl2br(esc_html($item->message)));
 
+        // Champs personnalisés du formulaire.
+        $extra = json_decode((string) ($item->extra_data ?? ''), true);
+
+        if (is_array($extra)) {
+            foreach ($extra as $label => $value) {
+                if ((string) $value !== '') {
+                    self::detail_row((string) $label, (string) $value);
+                }
+            }
+        }
+
         echo '</tbody></table>';
 
         // Bouton de renvoi si l'envoi a échoué.
@@ -530,6 +543,27 @@ class BCM_Admin {
         echo '<th style="width:220px;">' . esc_html($label) . '</th>';
         echo '<td>' . wp_kses_post((string) $value) . '</td>';
         echo '</tr>';
+    }
+
+    /**
+     * Décode les données supplémentaires (champs personnalisés) en texte lisible.
+     */
+    private static function extra_data_text($raw) {
+        $data = json_decode((string) $raw, true);
+
+        if (!is_array($data) || empty($data)) {
+            return '';
+        }
+
+        $lines = array();
+
+        foreach ($data as $label => $value) {
+            if ((string) $value !== '') {
+                $lines[] = $label . ' : ' . $value;
+            }
+        }
+
+        return implode(" | ", $lines);
     }
 
     /**

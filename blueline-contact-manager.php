@@ -2,7 +2,7 @@
 /**
  * Plugin Name: GJ Formulaire
  * Description: Formulaire de contact sécurisé pour Blueline avec routage automatique.
- * Version: 1.3.0
+ * Version: 1.4.0
  * Requires at least: 6.0
  * Requires PHP: 7.4
  * Author: Jonhson Ratsimabaherison
@@ -13,7 +13,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('BCM_VERSION', '1.3.0');
+define('BCM_VERSION', '1.4.0');
 define('BCM_FILE', __FILE__);
 define('BCM_PATH', plugin_dir_path(__FILE__));
 define('BCM_URL', plugin_dir_url(__FILE__));
@@ -22,13 +22,15 @@ define('BCM_URL', plugin_dir_url(__FILE__));
  * Nouvelle version pour forcer la mise à jour
  * de la structure de la base de données.
  */
-define('BCM_DB_VERSION', '1.3.0');
+define('BCM_DB_VERSION', '1.4.0');
 
 require_once BCM_PATH . 'includes/class-bcm-database.php';
+require_once BCM_PATH . 'includes/class-bcm-form-builder.php';
 require_once BCM_PATH . 'includes/class-bcm-security.php';
 require_once BCM_PATH . 'includes/class-bcm-routing.php';
 require_once BCM_PATH . 'includes/class-bcm-mailer.php';
 require_once BCM_PATH . 'includes/class-bcm-form.php';
+require_once BCM_PATH . 'includes/class-bcm-form-editor.php';
 require_once BCM_PATH . 'includes/class-bcm-admin.php';
 require_once BCM_PATH . 'includes/class-bcm-settings.php';
 
@@ -72,6 +74,7 @@ add_action('plugins_loaded', function () {
     BCM_Form::init();
     BCM_Admin::init();
     BCM_Settings::init();
+    BCM_Form_Editor::init();
 });
 
 /*

@@ -34,6 +34,8 @@ class BCM_Database {
             user_agent VARCHAR(255) NOT NULL DEFAULT '',
             email_status VARCHAR(20) NOT NULL DEFAULT 'pending',
             message_status VARCHAR(20) NOT NULL DEFAULT 'nouveau',
+            extra_data LONGTEXT NULL,
+            form_id VARCHAR(80) NOT NULL DEFAULT '',
             PRIMARY KEY  (id),
             KEY submitted_at (submitted_at),
             KEY request_type (request_type),
@@ -65,10 +67,14 @@ class BCM_Database {
                 'user_agent'    => isset($data['user_agent']) ? substr($data['user_agent'], 0, 255) : '',
                 'email_status'  => 'pending',
                 'message_status'=> 'nouveau',
+                'extra_data'    => isset($data['custom']) && is_array($data['custom'])
+                    ? wp_json_encode($data['custom'])
+                    : '',
+                'form_id'       => isset($data['form_id']) ? substr($data['form_id'], 0, 80) : '',
             ),
             array(
                 '%s', '%s', '%s', '%s', '%s',
-                '%s', '%s', '%d', '%s', '%s', '%s', '%s', '%s'
+                '%s', '%s', '%d', '%s', '%s', '%s', '%s', '%s', '%s', '%s'
             )
         );
 
