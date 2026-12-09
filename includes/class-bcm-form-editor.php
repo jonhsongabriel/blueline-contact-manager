@@ -70,13 +70,25 @@ class BCM_Form_Editor {
         exit;
     }
 
-    /** Sauvegarde de tous les formulaires depuis le formulaire d'édition. */
+    /**
+     * Sauvegarde d'un formulaire : les formulaires non ouverts dans
+     * l'éditeur sont conservés tels quels (fusion avec les existants).
+     */
     public static function save() {
         self::require_access();
         check_admin_referer('bcm_save_forms');
 
         $input = isset($_POST['bcm_forms']) ? wp_unslash($_POST['bcm_forms']) : array();
         $clean = BCM_Form_Builder::sanitize_forms($input);
+
+        // Fusion : conserver les formulaires existants non présents dans le POST.
+        $existing = BCM_Form_Builder::forms();
+
+        foreach ($existing as $id => $form) {
+            if (!isset($clean[$id])) {
+                $clean[$id] = $form;
+            }
+        }
 
         BCM_Form_Builder::save_forms($clean);
 

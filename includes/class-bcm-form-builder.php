@@ -100,7 +100,9 @@ class BCM_Form_Builder {
                     $type = isset($field['type']) ? sanitize_key($field['type']) : 'text';
                     $label = isset($field['label']) ? sanitize_text_field($field['label']) : '';
 
-                    if ($label === '' || !isset(self::field_types()[$type]) && $type !== 'select_routing') {
+                    $known = isset(self::field_types()[$type]) || $type === 'select_routing';
+
+                    if ($label === '' || !$known) {
                         continue;
                     }
 
@@ -127,6 +129,11 @@ class BCM_Form_Builder {
                                 $clean_field['options'][] = $option;
                             }
                         }
+                    }
+
+                    // Champ marqué « Suppr. » : on l'exclut.
+                    if (!empty($field['remove'])) {
+                        continue;
                     }
 
                     $fields[] = $clean_field;
